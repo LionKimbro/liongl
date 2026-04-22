@@ -1,0 +1,13 @@
+{
+  "zookeep-project-guid": "541ca90b-778f-4060-b1f1-4d81e2626f9d",
+  "name": "liongl",
+  "repo-type": "python-2026-03",
+  "license": "CC0-1.0",
+  "repository": {
+    "name": "liongl",
+    "visibility": "public"
+  },
+  "python-package": {
+    "name": "liongl"
+  }
+}
