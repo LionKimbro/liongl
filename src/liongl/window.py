@@ -102,6 +102,18 @@ def key_pressed(key):
     return glfw.get_key(selected["window"], key) == glfw.PRESS
 
 
+def key_down(key):
+    return glfw.get_key(selected["window"], key) == glfw.PRESS
+
+
+def mouse_button_down(button):
+    return glfw.get_mouse_button(selected["window"], button) == glfw.PRESS
+
+
+def get_cursor_pos():
+    return glfw.get_cursor_pos(selected["window"])
+
+
 # ------------------------------------------------------------
 # DELETE
 # ------------------------------------------------------------

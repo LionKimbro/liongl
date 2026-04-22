@@ -1,26 +1,8 @@
-import time
-
 import glfw
 from OpenGL.GL import *
 
+from . import blackboard
 from . import window
-
-
-# ------------------------------------------------------------
-# DECLARED KEYS
-# ------------------------------------------------------------
-
-T = "time"
-DT = "dt"
-
-
-# ------------------------------------------------------------
-# GLOBAL STATE
-# ------------------------------------------------------------
-
-raw = {T: 0.0}
-raw_prev = {T: 0.0}
-derived = {DT: 0.0}
 
 
 # ------------------------------------------------------------
@@ -28,10 +10,10 @@ derived = {DT: 0.0}
 # ------------------------------------------------------------
 
 def init():
-    now = time.time()
-    raw[T] = now
-    raw_prev[T] = now
-    derived[DT] = 0.0
+    blackboard.raw["current"] = {}
+    blackboard.raw["previous"] = {}
+    blackboard.derived["current"] = {}
+    blackboard.derived["previous"] = {}
 
 
 def should_close():
@@ -39,11 +21,6 @@ def should_close():
 
 
 def begin_frame():
-    # --- RAW / RAW_PREV / DERIVED ---
-    raw_prev[T] = raw[T]
-    raw[T] = time.time()
-    derived[DT] = raw[T] - raw_prev[T]
-
     # --- ESC to close ---
     if window.key_pressed(glfw.KEY_ESCAPE):
         window.set_should_close(True)
@@ -60,4 +37,3 @@ def begin_frame():
 def end_frame():
     window.swap_buffers()
     window.poll_events()
-
