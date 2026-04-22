@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "liongl"
+version = "0.1.0"
+description = "Lion's Personal Python OpenGL Module."
+requires-python = ">=3.10"
+authors = [
+    {name = "Lion Kimbro", email = "lionkimbro@gmail.com"}
+]
+license = {text = "CC0-1.0"}
+dependencies = [
+    "PyOpenGL",
+    "glfw",
+    "numpy>=1.23",
+    "PyOpenGL-accelerate; platform_python_implementation == 'CPython'",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
