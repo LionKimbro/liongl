@@ -1,0 +1,8 @@
+title: liongl conversations
+date: 2026-04-22
+
+tutorial:
+  f:/lion/code/pyopengl-experimentation
+
+core discussion at start, mid-stream:
+  https://chatgpt.com/c/69e82912-c4f0-83e8-816c-0e0f9eaa038c

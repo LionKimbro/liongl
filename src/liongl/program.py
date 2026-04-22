@@ -1,25 +1,33 @@
 from OpenGL.GL import *
 
-NAME = "NAME"
-SPEC = "SPEC"
-BUNDLE = "BUNDLE"
 
-_registry = []
+registry = {}
+selected = None
+
 
 # ------------------------------------------------------------
 # SHADER HELPERS
 # ------------------------------------------------------------
 
 def _compile_shader(source, shader_type):
-    sh = glCreateShader(shader_type)
-    glShaderSource(sh, source)
-    glCompileShader(sh)
+    shader = glCreateShader(shader_type)
+    glShaderSource(shader, source)
+    glCompileShader(shader)
 
-    if not glGetShaderiv(sh, GL_COMPILE_STATUS):
-        err = glGetShaderInfoLog(sh).decode("utf-8")
+    if not glGetShaderiv(shader, GL_COMPILE_STATUS):
+        err = glGetShaderInfoLog(shader).decode("utf-8")
         raise RuntimeError(err)
 
-    return sh
+    return shader
+
+
+def _collect_uniforms(program, spec):
+    uniforms = {}
+
+    for key in spec.get("uniforms", []):
+        uniforms[key] = glGetUniformLocation(program, key)
+
+    return uniforms
 
 
 # ------------------------------------------------------------
@@ -27,15 +35,7 @@ def _compile_shader(source, shader_type):
 # ------------------------------------------------------------
 
 def create_program(spec):
-    """
-    spec = {
-        "name": "basic",
-        "attributes": {
-            "vertex_shader": "...",
-            "fragment_shader": "..."
-        }
-    }
-    """
+    """Create a shader program bundle and make it current."""
 
     vs_src = spec["attributes"]["vertex_shader"]
     fs_src = spec["attributes"]["fragment_shader"]
@@ -56,51 +56,78 @@ def create_program(spec):
     glDeleteShader(fs)
 
     bundle = {
-        "name": spec.get("name"),
+        "name": spec["name"],
         "spec": spec,
         "program": program,
+        "uniforms": _collect_uniforms(program, spec),
     }
 
-    _registry.append(bundle)
+    registry[bundle["name"]] = bundle
+    use_program(bundle["name"])
+
     return bundle
+
 
 # ------------------------------------------------------------
 # USE
 # ------------------------------------------------------------
 
-def use_program(obj, id_method=NAME):
-    for bundle in _registry:
-        if _match(bundle, obj, id_method):
-            glUseProgram(bundle["program"])
-            return True
-    return False
+def use_program(name):
+    """Select a program by name."""
+
+    global selected
+
+    selected = registry[name]
+    glUseProgram(selected["program"])
+
+    return selected
+
+
+# ------------------------------------------------------------
+# SET UNIFORMS
+# ------------------------------------------------------------
+
+def set_1f(key, value):
+    glUniform1f(selected["uniforms"][key], value)
+
+
+def set_2f(key, value):
+    glUniform2f(selected["uniforms"][key], value[0], value[1])
+
+
+def set_3f(key, value):
+    glUniform3f(selected["uniforms"][key], value[0], value[1], value[2])
+
+
+def set_4f(key, value):
+    glUniform4f(
+        selected["uniforms"][key],
+        value[0],
+        value[1],
+        value[2],
+        value[3],
+    )
+
+
+def set_1i(key, value):
+    glUniform1i(selected["uniforms"][key], value)
+
 
 # ------------------------------------------------------------
 # DELETE
 # ------------------------------------------------------------
 
-def delete_program(obj, id_method=NAME):
-    global _registry
+def delete_program(name):
+    """Delete a program by name."""
 
-    for i, bundle in enumerate(_registry):
-        if _match(bundle, obj, id_method):
-            glDeleteProgram(bundle["program"])
-            _registry.pop(i)
-            return True
+    global selected
 
-    return False
+    bundle = registry.pop(name)
 
-# ------------------------------------------------------------
-# MATCHING
-# ------------------------------------------------------------
+    if selected is bundle:
+        selected = None
+        glUseProgram(0)
 
-def _match(bundle, obj, id_method):
-    if id_method == NAME:
-        return bundle["name"] == obj
-    elif id_method == SPEC:
-        return bundle["spec"] == obj
-    elif id_method == BUNDLE:
-        return bundle == obj
-    else:
-        raise ValueError(f"Unknown id_method: {id_method}")
+    glDeleteProgram(bundle["program"])
 
+    return True
