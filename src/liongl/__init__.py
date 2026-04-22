@@ -1,6 +1,7 @@
 from . import core
 from . import program
 from . import vao
+from . import window
 
 from .core import (
     DT,
@@ -29,4 +30,15 @@ from .vao import (
     create_vao,
     delete_vao,
     use_vao,
+)
+
+from .window import (
+    create_window,
+    delete_window,
+    get_framebuffer_size,
+    key_pressed,
+    poll_events,
+    set_should_close,
+    swap_buffers,
+    use_window,
 )

@@ -1,20 +1,9 @@
 import time
-import ctypes
 
 import glfw
 from OpenGL.GL import *
 
-
-# ------------------------------------------------------------
-# CONFIG (editable before init)
-# ------------------------------------------------------------
-
-WINDOW_WIDTH = 800
-WINDOW_HEIGHT = 600
-WINDOW_TITLE = "lionsgl"
-
-GL_VERSION_MAJOR = 3
-GL_VERSION_MINOR = 3
+from . import window
 
 
 # ------------------------------------------------------------
@@ -29,8 +18,6 @@ DT = "dt"
 # GLOBAL STATE
 # ------------------------------------------------------------
 
-window = None
-
 raw = {T: 0.0}
 raw_prev = {T: 0.0}
 derived = {DT: 0.0}
@@ -41,23 +28,6 @@ derived = {DT: 0.0}
 # ------------------------------------------------------------
 
 def init():
-    global window, raw, raw_prev, derived
-
-    if not glfw.init():
-        raise RuntimeError("GLFW init failed")
-
-    glfw.window_hint(glfw.CONTEXT_VERSION_MAJOR, GL_VERSION_MAJOR)
-    glfw.window_hint(glfw.CONTEXT_VERSION_MINOR, GL_VERSION_MINOR)
-    glfw.window_hint(glfw.OPENGL_PROFILE, glfw.OPENGL_CORE_PROFILE)
-
-    window = glfw.create_window(WINDOW_WIDTH, WINDOW_HEIGHT, WINDOW_TITLE, None, None)
-    if not window:
-        glfw.terminate()
-        raise RuntimeError("GLFW window failed")
-
-    glfw.make_context_current(window)
-    glfw.swap_interval(1)  # vsync: on
-
     now = time.time()
     raw[T] = now
     raw_prev[T] = now
@@ -65,7 +35,7 @@ def init():
 
 
 def should_close():
-    return glfw.window_should_close(window)
+    return window.should_close()
 
 
 def begin_frame():
@@ -75,11 +45,11 @@ def begin_frame():
     derived[DT] = raw[T] - raw_prev[T]
 
     # --- ESC to close ---
-    if glfw.get_key(window, glfw.KEY_ESCAPE) == glfw.PRESS:
-        glfw.set_window_should_close(window, True)
+    if window.key_pressed(glfw.KEY_ESCAPE):
+        window.set_should_close(True)
 
     # --- VIEWPORT ---
-    w, h = glfw.get_framebuffer_size(window)
+    w, h = window.get_framebuffer_size()
     glViewport(0, 0, w, h)
 
     # --- CLEAR ---
@@ -88,7 +58,6 @@ def begin_frame():
 
 
 def end_frame():
-    glfw.swap_buffers(window)
-    glfw.poll_events()
-
+    window.swap_buffers()
+    window.poll_events()
 
